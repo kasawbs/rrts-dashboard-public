@@ -52,6 +52,9 @@
       <div class="note compact hidden" id="internalnote" role="status" aria-live="polite"></div>
     </div>
   </div>
+</div></div>
+
+<nav class="tabbar"><div class="wrap">
   <div class="tabs" role="tablist" aria-label="Dashboard sections">
     <button class="tab" role="tab" id="tab-home" aria-controls="p-home" aria-selected="true" data-p="home">Home</button>
     <button class="tab" role="tab" id="tab-overview" aria-controls="p-overview" aria-selected="false" data-p="overview" data-tip="View a status of all current data">Station Overview</button>
@@ -66,7 +69,7 @@
     <button class="tab" role="tab" id="tab-download" aria-controls="p-download" aria-selected="false" data-p="download" data-tip="Download station data">Download</button>
     <button class="tab" role="tab" id="tab-help" aria-controls="p-help" aria-selected="false" data-p="help" data-tip="Get additional help and resources">Help & Resources</button>
   </div>
-</div></div>
+</div></nav>
 
 <main id="main" class="wrap" tabindex="-1">
 <div class="note hidden" id="pagenote" role="status" aria-live="polite"></div>
@@ -817,20 +820,26 @@
     </div>
   </div>
 
-  <div class="card mt" data-reveal="fade-up">
+  <div class="card mt" id="dl-metadata-card" tabindex="-1" data-reveal="fade-up">
     <header><div>
       <h3>Station metadata</h3>
-      <div class="sub">Station list, parameter list and data dictionary as CSV files</div>
-    </div><span class="info-icon" data-tip="Download the list of every station with its location, watershed, period of record and data access codes, the list of parameters with their units, and a data dictionary describing every column." aria-label="Download station metadata, parameter list and data dictionary" tabindex="0">i</span></header>
+      <div class="sub">Station list, parameter list and data dictionary</div>
+    </div><span class="info-icon" data-tip="Click a button to download the station list or the parameter list. For the data dictionary, choose CSV, PDF or Word from the list, then click the button. CSV is the default." aria-label="Click a button to download the station list or the parameter list. For the data dictionary, choose CSV, PDF or Word from the list, then click the button. CSV is the default." tabindex="0">i</span></header>
     <div class="body">
       <div class="filters" style="margin-bottom:0">
-        <a class="btn" data-file="rrts_station_metadata.csv" href="downloads/rrts_station_metadata.csv" download>Station metadata (CSV)</a>
-        <a class="btn ghost" data-file="rrts_parameters.csv" href="downloads/rrts_parameters.csv" download>Parameters (CSV)</a>
-        <a class="btn ghost" data-file="rrts_data_dictionary.csv" href="downloads/rrts_data_dictionary.csv" download>Data dictionary (CSV)</a>
+        <a class="btn" data-file="rrts_station_metadata.csv" href="downloads/rrts_station_metadata.csv" download>Download station metadata</a>
+        <a class="btn" data-file="rrts_parameters.csv" href="downloads/rrts_parameters.csv" download>Download parameters</a>
+        <a class="btn" id="dl-dict-btn" data-file="rrts_data_dictionary.csv" href="downloads/rrts_data_dictionary.csv" download>Download data dictionary</a>
+        <label class="fl" for="dl-dict-format">Data dictionary format</label>
+        <select class="sel" id="dl-dict-format">
+          <option value="csv" selected>CSV</option>
+          <option value="docx">Word (DOCX)</option>
+          <option value="pdf">PDF</option>
+        </select>
       </div>
       <div class="footnote">
-        Generated with each dashboard build. Coordinates follow each station's data access agreement:
-        restricted locations are a random point within the station's watershed, and hidden locations are left blank.
+        Click a button to download that file. For the data dictionary, choose CSV, PDF or Word from the list
+        first, then click Download data dictionary.
       </div>
     </div>
   </div>
@@ -884,6 +893,27 @@
       </div>
     </div>
   </div>
+  <div class="card mt" data-reveal="fade-up">
+    <header><div>
+      <h3>Data dictionary and metadata</h3>
+      <div class="sub">What every field in the downloaded files means</div>
+    </div><span class="info-icon" data-tip="A plain-language guide to the data dictionary, station metadata and parameters files. Use the button to go to the Download tab, where you can download them." aria-label="A plain-language guide to the data dictionary, station metadata and parameters files. Use the button to go to the Download tab, where you can download them." tabindex="0">i</span></header>
+    <div class="body">
+      <ul class="resourcelist">
+        <li><strong>Data dictionary.</strong> Explains every field in the downloaded files: what it means, its
+          type and the values it can take, plus the status and data access codes. It comes as a CSV for
+          spreadsheets and scripts, a PDF to read or print, or a Word document to edit.</li>
+        <li><strong>Station metadata.</strong> A list of every station with its location, watershed,
+          period of record, status and data access codes.</li>
+        <li><strong>Parameters.</strong> A list of every measured parameter with its unit and number of readings.</li>
+      </ul>
+      <div class="filters" style="margin-bottom:0">
+        <button type="button" class="btn help-goto" data-p="download" data-target="dl-metadata-card">Go to Station metadata downloads</button>
+      </div>
+    </div>
+  </div>
+
+
 
   <div class="card mt" data-reveal="fade-up">
     <header><div>

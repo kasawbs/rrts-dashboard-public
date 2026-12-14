@@ -1,5 +1,5 @@
 {
-  "build_timestamp_utc": "2026-11-25T22:13:11.743822+00:00",
+  "build_timestamp_utc": "2026-12-14T19:08:43.644837+00:00",
   "build_mode": "internal",
   "db_env": "TEST",
   "source_layer": "internal",
@@ -7,14 +7,14 @@
     "SWRCB_INTERNAL_TEST.WR_TELEMETRY_RRTS.V_RRTS_PUBLIC_DATA"
   ],
   "fallback_reason": null,
-  "measurement_row_count": 1784997,
+  "measurement_row_count": 2033594,
   "station_count": 384,
   "warnings": [
-    "clean_measurements: 101960 NaN/Infinity values in 'VALUE' replaced with null.",
-    "clean_measurements: 101960 NaN/Infinity values in 'VALUE_NUM' replaced with null.",
-    "clean_measurements: 62 rows have unparseable TIMESTAMP_UTC.",
+    "clean_measurements: 123759 NaN/Infinity values in 'VALUE' replaced with null.",
+    "clean_measurements: 123759 NaN/Infinity values in 'VALUE_NUM' replaced with null.",
+    "clean_measurements: 60 rows have unparseable TIMESTAMP_UTC.",
     "apply_aggregation: aggregation_enabled is false in build_config.yaml — all measurements exported as individual observations (aggregation_method='none'). Per-parameter rules are retained in config but not applied.",
-    "assign_hucs: 24 station(s) have NULL coordinates and will receive huc_code=null: D010-DTWS, R038-RALR, S011-SPPW US, S012-SPPR US, R082-BCSP, D080-BCLM, D034-DLRI, R078-BCDC, D033-DHAI, R079-BCLR, D035-DAPR, D076-BCAD, D077-BCAM, D081-BCDP, D037-DALR, W072-MMRD, R036-RAPR, S014-SKRR, R074-MMRR, W013-WKRR, R075-BCAR, D083-MMRB, S085-CCUE, D073-MRRR",
+    "assign_hucs: 25 station(s) have NULL coordinates and will receive huc_code=null: S012-SPPR DS, S011-SPPW US, D010-DTWS, S012-SPPR US, S014-SKRR, R082-BCSP, R079-BCLR, S085-CCUE, R078-BCDC, D035-DAPR, D073-MRRR, W013-WKRR, R074-MMRR, D081-BCDP, D080-BCLM, D034-DLRI, R075-BCAR, D083-MMRB, R038-RALR, D037-DALR, D077-BCAM, R036-RAPR, D033-DHAI, W072-MMRD, D076-BCAD",
     "assign_hucs: 24 station(s) did not fall within any HUC polygon and will have huc_code=null: 11472180, POTTERVALLEYTRIBE-UE1, SVR-OSVR1, SVR-OSVR2, SVR-OSVR3, SVR-OSVR4, SVR-OSVR5, SVR-OSVR6, SVR-SVRE1, SVR-SVRE2, SVR-SVRE3, SVR-SVRW 6, SVR-SVRW1, SVR-SVRW2, SVR-SVRW3, SVR-SVRW4, SVR-SVRW5, SVR-eel 2, SVR-eel1, SVR-outlet 2, SVR-outlet 3, SVR-outlet 4, SVR-outlet 5, SVR-outlet 6"
   ],
   "success": true,
@@ -25,40 +25,42 @@
     "study_stations": 0
   },
   "stations_with_equipment_description": 3,
-  "stations_with_publication_status": 81,
+  "stations_with_publication_status": 80,
   "station_file_count": 384,
-  "download_file_count": 347,
+  "download_file_count": 348,
   "metadata_download_files": [
     "rrts_station_metadata.csv",
     "rrts_parameters.csv",
-    "rrts_data_dictionary.csv"
+    "rrts_data_dictionary.csv",
+    "rrts_data_dictionary.docx",
+    "rrts_data_dictionary.pdf"
   ],
-  "aquarius_tier_row_count": 2508912,
-  "aquarius_station_file_count": 28,
-  "explore_study_stations_row_count": 4174188,
-  "explore_study_stations_file_count": 18,
+  "aquarius_tier_row_count": 3098636,
+  "aquarius_station_file_count": 30,
+  "explore_study_stations_row_count": 5108235,
+  "explore_study_stations_file_count": 20,
   "asset_count": 10,
   "frontend_file_count": 3,
   "frontend_files": [
-    "index.html",
+    "dashboard.js",
     "styles.css",
-    "dashboard.js"
+    "index.html"
   ],
-  "huc_assigned_count": 336,
+  "huc_assigned_count": 335,
   "output_dir": "dist/rrts-dashboard",
-  "reporting_30d": 127,
-  "period_start_utc": "2023-11-28T19:31:00+00:00",
-  "period_end_utc": "2026-11-25T22:01:57+00:00",
+  "reporting_30d": 115,
+  "period_start_utc": "2023-12-15T23:07:00+00:00",
+  "period_end_utc": "2026-12-14T18:37:44+00:00",
   "step_seconds": {
-    "extract": 44.2,
-    "clean_validate": 1.3,
-    "aggregation": 1.3,
-    "huc_assign": 9.5,
-    "statistics": 13.4,
+    "extract": 104.9,
+    "clean_validate": 1.6,
+    "aggregation": 1.5,
+    "huc_assign": 120.7,
+    "statistics": 14.6,
     "dashboard_data_json": 0.2,
-    "station_files": 58.1,
-    "aquarius_tiers": 12.4,
-    "explore_study_stations": 11.0
+    "station_files": 66.4,
+    "aquarius_tiers": 15.9,
+    "explore_study_stations": 14.1
   },
-  "total_seconds": 151.2
+  "total_seconds": 339.8
 }

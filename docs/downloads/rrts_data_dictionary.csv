@@ -1,38 +1,71 @@
-file,column,description
-measurement CSV,timestamp_utc,"Date and time of the reading, UTC (ISO 8601)."
-measurement CSV,station_name,Station name.
-measurement CSV,site_key,Dashboard station key: source system plus site number.
-measurement CSV,site_no,Station identifier in its source system.
-measurement CSV,source_system,"Agency or system the reading came from (Aquarius, USGS, CDEC, CNRA, Sonoma OneRain)."
-measurement CSV,parameter_cd,"Parameter code, in the Station Detail download. USGS codes where one exists (00060 = flow); see rrts_parameters.csv."
-measurement CSV,parameter_desc,Parameter name.
-measurement CSV,unit,Unit of the value. Each parameter code has one unit across all sources.
-measurement CSV,value,Reading in the stated unit. Blank where the station's data access agreement withholds it.
-rrts_station_metadata.csv,site_key,Dashboard station key: source system plus site number.
-rrts_station_metadata.csv,site_no,"Station identifier in its source system. Study station codes start with their type: D diversion, W underflow well, S stream, R reservoir, G groundwater."
-rrts_station_metadata.csv,station_name,Station name.
-rrts_station_metadata.csv,source_system,"Agency or system that supplies the station's data (e.g. AQUARIUS, USGS, CDEC, CNRA)."
-rrts_station_metadata.csv,location_type,Aquarius location type. Blank for other sources.
-rrts_station_metadata.csv,equipment_description,Aquarius equipment description. Blank where not recorded or withheld by the data access agreement.
-rrts_station_metadata.csv,latitude,"Published latitude, decimal degrees. See location_precision."
-rrts_station_metadata.csv,longitude,"Published longitude, decimal degrees. See location_precision."
-rrts_station_metadata.csv,location_precision,"How exact the coordinates are: precise; a random point within the HUC12, HUC10 or HUC8 watershed (Constrained Geomasking); or withheld."
-rrts_station_metadata.csv,elevation_ft,"Station elevation, feet, where the source reports one."
-rrts_station_metadata.csv,watershed,"Watershed the station falls in, from the study's HUC polygons."
-rrts_station_metadata.csv,huc_code,Hydrologic Unit Code of the study watershed the station is assigned to.
-rrts_station_metadata.csv,huc_level,HUC level of huc_code.
-rrts_station_metadata.csv,huc_name,Name of the huc_code watershed.
-rrts_station_metadata.csv,first_reading_utc,"Earliest reading in this dashboard build, UTC."
-rrts_station_metadata.csv,last_reading_utc,"Latest reading in this dashboard build, UTC."
-rrts_station_metadata.csv,record_count,Number of readings in this dashboard build.
-rrts_station_metadata.csv,status,"Reporting status: live (last 24 h), recent (last 30 days), dormant, limited or restricted by policy, setup_pending, or unknown."
-rrts_station_metadata.csv,parameters,"Parameter codes published for the station, separated by semicolons."
-rrts_station_metadata.csv,access_location,"Data access code for location: 1 precise; 2, 3, 4 masked to HUC12, HUC10, HUC8; 5 withheld."
-rrts_station_metadata.csv,access_equipment,"Data access code for equipment details: 1 published, 2 withheld."
-rrts_station_metadata.csv,access_events,"Data access code for diversion and site events: 1 published, 2 withheld."
-rrts_station_metadata.csv,access_parameters,"Data access code for readings: 1 published, 2 withheld."
-rrts_station_metadata.csv,access_download,"Data access code for bulk download: 1 offered, 2 withheld."
-rrts_parameters.csv,parameter_cd,Parameter code.
-rrts_parameters.csv,parameter_desc,Parameter name.
-rrts_parameters.csv,unit,Unit every reading of the parameter is published in.
-rrts_parameters.csv,measurement_count,"Number of readings of the parameter in this dashboard build, all stations."
+file,column,data_type,allowed_values,description
+measurement CSV,timestamp_utc,datetime,"ISO 8601, UTC","Date and time of the reading, UTC (ISO 8601)."
+measurement CSV,station_name,text,,Station name.
+measurement CSV,site_key,text,,Dashboard station key: source system plus site number.
+measurement CSV,site_no,text,,Station identifier in its source system.
+measurement CSV,source_system,text,"Aquarius, USGS, CDEC, CNRA, Sonoma OneRain",Agency or system the reading came from.
+measurement CSV,parameter_cd,text,see rrts_parameters.csv,"Parameter code, in the Station Detail download. USGS codes where one exists (00060 = flow)."
+measurement CSV,parameter_desc,text,see rrts_parameters.csv,Parameter name.
+measurement CSV,unit,text,see rrts_parameters.csv,Unit of the value. Each parameter code has one unit across all sources.
+measurement CSV,value,number,,Reading in the stated unit. Blank where the station's data access agreement withholds it.
+station time series CSV,timestamp_utc,datetime,"ISO 8601, UTC","Date and time of the reading, UTC (ISO 8601)."
+station time series CSV,parameter_desc,text,see rrts_parameters.csv,Parameter name.
+station time series CSV,parameter_cd,text,see rrts_parameters.csv,Parameter code. USGS codes where one exists (00060 = flow).
+station time series CSV,unit,text,see rrts_parameters.csv,Unit of the value.
+station time series CSV,value,number,,Reading in the stated unit.
+station time series CSV,value_min,number,,Lowest reading in the interval. Present only where readings were aggregated at build time; otherwise the column is left out.
+station time series CSV,value_max,number,,Highest reading in the interval. Present only where readings were aggregated at build time; otherwise the column is left out.
+station info CSV,Site key,text,,Dashboard station key: source system plus site number.
+station info CSV,Site number,text,,Station identifier in its source system.
+station info CSV,Station name,text,,Station name.
+station info CSV,Source system,text,,Agency or system that supplies the station's data.
+station info CSV,Location type,text,,Aquarius location type. Left out for other sources.
+station info CSV,Equipment,text,,Equipment description. For Aquarius stations reads 'withheld (data access policy)' or 'not recorded in Aquarius' where no description is published.
+station info CSV,Latitude,number or text,decimal degrees; withheld,Published latitude. 'withheld' where the location is withheld.
+station info CSV,Longitude,number or text,decimal degrees; withheld,Published longitude. 'withheld' where the location is withheld.
+station info CSV,Elevation (ft),number,,"Station elevation, feet, where the source reports one."
+station info CSV,Watershed,text,,"Watershed the station falls in, from the study's HUC polygons."
+station info CSV,HUC name,text,,Name of the HUC watershed the station is assigned to.
+station info CSV,HUC code,text,,Hydrologic Unit Code the station is assigned to.
+station info CSV,HUC level,text,,HUC level of the HUC code.
+station info CSV,First reading (UTC),datetime,"ISO 8601, UTC",Earliest reading in this dashboard build.
+station info CSV,Last reading (UTC),datetime,"ISO 8601, UTC",Latest reading in this dashboard build.
+station info CSV,Measurements,integer,,Number of readings in this dashboard build.
+CalWATRS CSV,Site Key,text,,Dashboard station key: source system plus site number.
+CalWATRS CSV,Station Name,text,,Station name.
+CalWATRS CSV,Date,date,"YYYY-MM-DD, UTC",Calendar day (UTC) the row summarizes.
+CalWATRS CSV,Time,text,00:00,Always 00:00. Each row is a daily summary.
+CalWATRS CSV,Measured Value,number,,The day's mean instantaneous flow. The only value measured by telemetry.
+CalWATRS CSV,Measured Value Units,text,ft3/s,Unit of Measured Value.
+CalWATRS CSV,Volume Diverted,number,,"Calculated, not measured: mean flow x 86,400 seconds / 43,560 ft2 per acre-ft."
+CalWATRS CSV,Volume Units,text,acre-ft,Unit of Volume Diverted.
+CalWATRS CSV,Flow Rate of Diversion,number,,"The day's mean instantaneous flow, in the CalWATRS flow rate field."
+CalWATRS CSV,Flow Rate Units,text,ft3/s,Unit of Flow Rate of Diversion.
+rrts_station_metadata.csv,site_key,text,,Dashboard station key: source system plus site number.
+rrts_station_metadata.csv,site_no,text,,"Station identifier in its source system. Study station codes start with their type: D diversion, W underflow well, S stream, R reservoir, G groundwater."
+rrts_station_metadata.csv,station_name,text,,Station name.
+rrts_station_metadata.csv,source_system,text,"AQUARIUS, USGS, CDEC, CNRA, Sonoma OneRain","Agency or system that supplies the station's data (e.g. AQUARIUS, USGS, CDEC, CNRA)."
+rrts_station_metadata.csv,location_type,text,,Aquarius location type. Blank for other sources.
+rrts_station_metadata.csv,equipment_description,text,,Aquarius equipment description. Blank where not recorded or withheld by the data access agreement.
+rrts_station_metadata.csv,latitude,number,decimal degrees,"Published latitude, decimal degrees. See location_precision."
+rrts_station_metadata.csv,longitude,number,decimal degrees,"Published longitude, decimal degrees. See location_precision."
+rrts_station_metadata.csv,location_precision,text,"precise; random point within HUC12, HUC10 or HUC8; withheld","How exact the coordinates are: precise; a random point within the HUC12, HUC10 or HUC8 watershed (Constrained Geomasking); or withheld."
+rrts_station_metadata.csv,elevation_ft,number,,"Station elevation, feet, where the source reports one."
+rrts_station_metadata.csv,watershed,text,,"Watershed the station falls in, from the study's HUC polygons."
+rrts_station_metadata.csv,huc_code,text,,Hydrologic Unit Code of the study watershed the station is assigned to.
+rrts_station_metadata.csv,huc_level,text,,HUC level of huc_code.
+rrts_station_metadata.csv,huc_name,text,,Name of the huc_code watershed.
+rrts_station_metadata.csv,first_reading_utc,datetime,"ISO 8601, UTC","Earliest reading in this dashboard build, UTC."
+rrts_station_metadata.csv,last_reading_utc,datetime,"ISO 8601, UTC","Latest reading in this dashboard build, UTC."
+rrts_station_metadata.csv,record_count,integer,,Number of readings in this dashboard build.
+rrts_station_metadata.csv,status,text,"live, recent, dormant, limited, restricted, setup_pending, unknown","Reporting status: live (last 24 h), recent (last 30 days), dormant, limited or restricted by policy, setup_pending, or unknown."
+rrts_station_metadata.csv,parameters,text,codes separated by semicolons,"Parameter codes published for the station, separated by semicolons."
+rrts_station_metadata.csv,access_location,integer,"1, 2, 3, 4, 5","Data access code for location: 1 precise; 2, 3, 4 masked to HUC12, HUC10, HUC8; 5 withheld."
+rrts_station_metadata.csv,access_equipment,integer,"1, 2","Data access code for equipment details: 1 published, 2 withheld."
+rrts_station_metadata.csv,access_events,integer,"1, 2","Data access code for diversion and site events: 1 published, 2 withheld."
+rrts_station_metadata.csv,access_parameters,integer,"1, 2","Data access code for readings: 1 published, 2 withheld."
+rrts_station_metadata.csv,access_download,integer,"1, 2","Data access code for bulk download: 1 offered, 2 withheld."
+rrts_parameters.csv,parameter_cd,text,,Parameter code.
+rrts_parameters.csv,parameter_desc,text,,Parameter name.
+rrts_parameters.csv,unit,text,,Unit every reading of the parameter is published in.
+rrts_parameters.csv,measurement_count,integer,,"Number of readings of the parameter in this dashboard build, all stations."

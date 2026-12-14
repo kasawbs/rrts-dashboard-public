@@ -905,11 +905,27 @@ function showPage(name) {
  * aria-selected/roving-tabindex state in sync when they're used.
  */
 function initHelpNav() {
-  $$(".help-nav-item, .home-action").forEach((el) => {
+  $$(".help-nav-item, .home-action, .help-goto").forEach((el) => {
     const go = () => {
       const target = $(`.tab[data-p="${el.dataset.p}"]`);
       showPage(el.dataset.p);
-      if (target) target.focus();
+      // A button may name a card on the new tab (data-target): scroll to it
+      // and move keyboard focus there, so the destination is announced.
+      const card = el.dataset.target ? document.getElementById(el.dataset.target) : null;
+      if (card) {
+        // The destination card is a scroll-reveal element ([data-reveal]
+        // starts at opacity:0). showPage() above just swapped the visible
+        // tab, so reveal it now and wait one frame for the reflow before
+        // scrolling: otherwise the page can land on an invisible or
+        // mid-animation card and read as "not navigating".
+        card.classList.add("is-revealed");
+        requestAnimationFrame(() => {
+          card.scrollIntoView({ block: "start" });
+          card.focus({ preventScroll: true });
+        });
+      } else if (target) {
+        target.focus();
+      }
     };
     el.addEventListener("click", go);
     el.addEventListener("keydown", (e) => {
@@ -3953,6 +3969,57 @@ function initDownloadPage() {
   // Metadata CSVs sit beside the station downloads, under whichever data
   // layout loadDashboardData() found.
   $$("a[data-file]").forEach((a) => { a.href = `${STATE.dataBase}downloads/${a.dataset.file}`; });
+
+  // Data dictionary: one button plus a format list (CSV by default). Changing
+  // the list retargets the button's link and relabels it; nothing downloads
+  // until the user clicks the button.
+  const dictBtn = $("#dl-dict-btn"), dictFormat = $("#dl-dict-format");
+  if (dictBtn && dictFormat) {
+    const dictLabels = { csv: "CSV", docx: "Word (DOCX)", pdf: "PDF" };
+    const syncDictLink = () => {
+      const file = `rrts_data_dictionary.${dictFormat.value}`;
+      dictBtn.dataset.file = file;
+      dictBtn.href = `${STATE.dataBase}downloads/${file}`;
+      // Show the active format on the button itself, so the choice is
+      // verifiable at a glance and a stale link can't pass unnoticed.
+      dictBtn.textContent =
+        `Download data dictionary (${dictLabels[dictFormat.value] || dictFormat.value})`;
+    };
+    dictFormat.addEventListener("change", syncDictLink);
+    // Re-sync on every click too: cheap insurance against the href ever
+    // drifting from the selected format (e.g. a browser-restored choice).
+    dictBtn.addEventListener("click", syncDictLink);
+    // Browsers can restore a previous choice on reload; keep the link in step.
+    syncDictLink();
+
+    // Availability check: Word/PDF dictionary generation is an optional
+    // build step, so some builds ship without those files. Disable formats
+    // whose file isn't in this build and say so, instead of letting the
+    // download silently 404 (WCAG 3.3.1: errors identified in text).
+    const dictOptions = Array.from(dictFormat.options);
+    Promise.all(dictOptions.map((opt) =>
+      fetch(`${STATE.dataBase}downloads/rrts_data_dictionary.${opt.value}`, { method: "HEAD" })
+        .then((r) => r.ok)
+        .catch(() => false)
+    )).then((results) => {
+      const missing = [];
+      dictOptions.forEach((opt, i) => {
+        opt.disabled = !results[i];
+        if (!results[i]) missing.push(dictLabels[opt.value] || opt.value);
+      });
+      if (dictOptions.some((o) => o.disabled && o.value === dictFormat.value)) {
+        dictFormat.value = (dictOptions.find((o) => !o.disabled) || dictOptions[0]).value;
+      }
+      syncDictLink();
+      if (missing.length) {
+        setDownloadNote(
+          `Data dictionary format${missing.length === 1 ? "" : "s"} not available in this build: ` +
+          `${missing.join(", ")}. Choose one of the remaining formats to download.`,
+          true
+        );
+      }
+    });
+  }
 
   // Preview toggle: show/hide the side-by-side data preview panel.
   const previewToggle = $("#dl-preview-toggle");
