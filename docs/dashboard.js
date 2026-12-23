@@ -3048,7 +3048,7 @@ function lineChart(mount, series, opts) {
   s.addEventListener("blur", hide);
 }
 
-// Plain language summary of what a station is monitoring and why, derived
+// Summary of what a station is monitoring and why, derived
 // from LOCATION_TYPE (as reported by the originating data source) plus the
 // source system. This helps a reader connect a station entry to the charts
 // and tables shown elsewhere on the Station Detail tab, without requiring
