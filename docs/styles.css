@@ -82,7 +82,7 @@ svg.lsw{display:inline-block;width:24px;height:10px;flex:none;vertical-align:mid
    viewport while the brand row above it scrolls away. It is a direct
    child of <body>, so its sticky containing block spans the whole page
    (a sticky element only sticks within the bounds of its parent). */
-.tabbar{position:sticky;top:0;z-index:100;background:var(--brand-deep)}
+.tabbar{position:sticky;top:0;z-index:10;background:var(--brand-deep)}
 .tabbar .wrap{padding-top:0;padding-bottom:0}
 .brandrow{display:flex;align-items:center;gap:14px;padding-bottom:14px}
 .mark{height:36.5px;width:auto;object-fit:contain}
@@ -120,31 +120,10 @@ svg.lsw{display:inline-block;width:24px;height:10px;flex:none;vertical-align:mid
   border:0;background:transparent;border-radius:8px 8px 0 0;border-bottom:3px solid transparent;font-family:inherit}
 .tab:hover{color:#fff;background:rgba(255,255,255,.08)}
 .tab[aria-selected="true"]{color:var(--brand);background:var(--surface-0);border-bottom-color:var(--surface-0)}
-/* ---------- tab tooltip (hover / focus) ----------
-   Appears below the tab, dark background, arrow pointing up.
-   Shown on :hover and :focus-visible; dismissable via .tip-dismissed (Escape). */
-.tab[data-tip]::after{
-  content:attr(data-tip);
-  position:absolute;top:100%;left:50%;transform:translateX(-50%);
-  background:#14212b;color:#fff;font-size:calc(11.5px * var(--font-scale));
-  font-weight:400;font-style:normal;font-family:inherit;
-  padding:7px 11px;border-radius:7px;white-space:nowrap;
-  opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;
-  filter:drop-shadow(0 4px 7px rgba(0,0,0,.2));
-}
-.tab[data-tip]::before{
-  content:"";position:absolute;top:100%;left:50%;margin-left:-5px;
-  border:5px solid transparent;border-bottom-color:#14212b;
-  opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;
-}
-.tab[data-tip]:hover::after,.tab[data-tip]:focus-visible::after,
-.tab[data-tip]:hover::before,.tab[data-tip]:focus-visible::before{
-  opacity:1;pointer-events:auto;
-}
-.tab[data-tip].tip-dismissed::after,.tab[data-tip].tip-dismissed::before{
-  opacity:0;pointer-events:none;
-}
-
+/* ---------- tab tooltip ----------
+   Tab tooltips are drawn by the shared #uitip element (see initUiTips in
+   dashboard.js), not by pseudo-elements, so the sticky tab bar cannot clip
+   or cover them. */
 /* ---------- generic ---------- */
 .card{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
 .card>header{padding:14px 16px 0;display:flex;align-items:flex-start;gap:10px}
@@ -227,10 +206,13 @@ svg.lsw{display:inline-block;width:24px;height:10px;flex:none;vertical-align:mid
   [data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
 }
 
-/* ---------- info icon (hover tooltip) ----------
-   WCAG 1.4.13: the tooltip takes the pointer while shown, and a transparent
-   bottom border bridges the gap to the icon, so it can be hovered. Escape adds
-   .tip-dismissed (see initTabs). 24x24 meets 2.5.8 without exceptions. */
+/* ---------- info icon + shared tooltip ----------
+   The tooltip text lives in data-tip and is shown by ONE element (#uitip)
+   appended to <body> and placed with position:fixed. It sits outside every
+   card, scroll container and transformed ancestor, so nothing can clip it or
+   paint over it. It uses the browser top layer (Popover API) where supported
+   and a maximum z-index elsewhere. WCAG 1.4.13: dismissible (Escape),
+   hoverable (grace delay), persistent. 24x24 icon meets 2.5.8. */
 .info-icon{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink-3);
@@ -243,32 +225,27 @@ svg.lsw{display:inline-block;width:24px;height:10px;flex:none;vertical-align:mid
   background:var(--brand);color:#fff;border-color:var(--brand);
 }
 .info-icon:focus-visible{outline:3px solid #1e6bc4;outline-offset:2px}
-.info-icon::after{
-  content:attr(data-tip);
-  position:absolute;bottom:100%;right:-4px;
-  border-bottom:8px solid transparent;background-clip:padding-box;
-  background:#14212b;color:#fff;font-size:calc(11.5px * var(--font-scale));
-  font-weight:400;font-style:normal;font-family:inherit;
-  padding:7px 11px;border-radius:7px;white-space:normal;
-  width:max-content;max-width:260px;line-height:1.45;
-  opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;
+.uitip{
+  position:fixed;left:0;top:0;right:auto;bottom:auto;margin:0;border:0;
+  overflow:visible;width:max-content;max-width:260px;max-width:min(260px,calc(100vw - 16px));
+  box-sizing:border-box;padding:7px 11px;border-radius:7px;
+  background:#14212b;color:#fff;font-family:inherit;font-style:normal;font-weight:400;
+  font-size:calc(11.5px * var(--font-scale));line-height:1.45;text-align:left;
+  white-space:normal;overflow-wrap:anywhere;
   filter:drop-shadow(0 4px 7px rgba(0,0,0,.2));
+  z-index:2147483647;
+  visibility:hidden;opacity:0;pointer-events:none;transition:opacity .15s;
 }
-.info-icon::before{
-  content:"";position:absolute;bottom:calc(100% + 2px);right:8px;
-  border:5px solid transparent;border-top-color:#14212b;
-  opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;
+.uitip.on{visibility:visible;opacity:1;pointer-events:auto}
+.uitip::before{
+  content:"";position:absolute;left:var(--arrow-x,50%);margin-left:-5px;
+  border:5px solid transparent;
 }
-.info-icon:hover::after,.info-icon:focus-visible::after,
-.info-icon:hover::before,.info-icon:focus-visible::before{
-  opacity:1;pointer-events:auto;
-}
-.info-icon.tip-dismissed::after,.info-icon.tip-dismissed::before{opacity:0;pointer-events:none}
+.uitip.above::before{top:100%;border-top-color:#14212b}
+.uitip.below::before{bottom:100%;border-bottom-color:#14212b}
 /* KPI cards: icon sits in the top-right corner of the card */
 .kpi{position:relative}
 .kpi .info-icon{position:absolute;top:8px;right:8px}
-.kpi .info-icon::after{right:auto;left:50%;transform:translateX(-50%)}
-.kpi .info-icon::before{right:auto;left:50%;margin-left:-5px}
 
 /* ---------- KPI row ---------- */
 .kpis{grid-template-columns:repeat(5,1fr)}
@@ -449,7 +426,7 @@ svg{display:block;width:100%;overflow:visible}
 .tick{font-size:calc(10.5px * var(--font-scale));fill:var(--ink-3)}
 .axlabel{font-size:calc(10.5px * var(--font-scale));fill:var(--ink-3);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
 .tip{position:absolute;pointer-events:none;background:#14212b;color:#fff;font-size:calc(11.5px * var(--font-scale));
-  padding:7px 10px;border-radius:7px;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:9;
+  padding:7px 10px;border-radius:7px;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:60;
   box-shadow:0 4px 14px rgba(0,0,0,.22)}
 .tip b{font-variant-numeric:tabular-nums}
 /* Shown tooltips can be hovered (WCAG 1.4.13); hidden ones must not block

@@ -640,24 +640,115 @@ function initTabs() {
   });
   wireTabKeys(tabs, (t) => showPage(t.dataset.p));
   syncTabIndex(tabs);
-  // WCAG 1.4.13: hover tooltips can be dismissed with Escape. Info-icon
-  // tooltips are CSS-only, so dismissal is a class that stays until the
-  // pointer or focus leaves that icon.
+  // WCAG 1.4.13: Escape dismisses hover tooltips (map/chart tips here, info-icon
+  // and tab tips in initUiTips).
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     hideMapTip();
     $$(".tip").forEach((t) => { t.style.opacity = 0; t.classList.remove("on"); });
-    $$(".info-icon").forEach((i) => i.classList.add("tip-dismissed"));
-    $$(".tab[data-tip]").forEach((t) => t.classList.add("tip-dismissed"));
   });
-  const undismiss = (e) => {
-    const icon = e.target.closest && e.target.closest(".info-icon");
-    if (icon && !icon.contains(e.relatedTarget)) icon.classList.remove("tip-dismissed");
-    const tab = e.target.closest && e.target.closest(".tab[data-tip]");
-    if (tab && !tab.contains(e.relatedTarget)) tab.classList.remove("tip-dismissed");
-  };
-  document.addEventListener("pointerout", undismiss);
-  document.addEventListener("focusout", undismiss);
+  initUiTips();
+}
+
+/* ------------------------------------------------------------
+   Shared tooltip for .info-icon and .tab[data-tip].
+   One element (#uitip) lives directly under <body> and is placed with
+   position:fixed, so no card, scroll container, transform or sticky header
+   can clip it or paint over it. Modern browsers also promote it to the top
+   layer (Popover API); older ones fall back to the maximum z-index in CSS.
+   WCAG 1.4.13: dismissible (Escape), hoverable (grace delay), persistent. */
+function initUiTips() {
+  if (document.getElementById("uitip")) return;
+  const tip = document.createElement("div");
+  tip.id = "uitip";
+  tip.className = "uitip";
+  tip.setAttribute("role", "tooltip");
+  const hasPopover = typeof tip.showPopover === "function";
+  if (hasPopover) tip.setAttribute("popover", "manual");
+  document.body.appendChild(tip);
+
+  const SEL = ".info-icon[data-tip], .tab[data-tip]";
+  const GAP = 8, EDGE = 8, GRACE = 150;
+  let current = null, dismissed = null, hideTimer = null;
+
+  const targetOf = (node) => (node && node.closest ? node.closest(SEL) : null);
+
+  function place() {
+    if (!current) return;
+    const r = current.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const preferBelow = current.classList.contains("tab");
+    const roomAbove = r.top - GAP - h >= EDGE;
+    const roomBelow = r.bottom + GAP + h <= vh - EDGE;
+    const below = preferBelow ? (roomBelow || !roomAbove) : !(roomAbove || !roomBelow);
+    const top = below ? r.bottom + GAP : r.top - GAP - h;
+    const center = r.left + r.width / 2;
+    const left = Math.max(EDGE, Math.min(center - w / 2, vw - w - EDGE));
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(Math.max(EDGE, top)) + "px";
+    tip.style.setProperty("--arrow-x", Math.round(Math.max(12, Math.min(center - left, w - 12))) + "px");
+    tip.classList.toggle("below", below);
+    tip.classList.toggle("above", !below);
+  }
+
+  function show(el) {
+    clearTimeout(hideTimer);
+    if (el === dismissed) return;
+    if (current && current !== el) release();
+    current = el;
+    tip.textContent = el.getAttribute("data-tip");
+    if (el.classList.contains("tab")) el.setAttribute("aria-describedby", "uitip");
+    if (hasPopover) { try { tip.showPopover(); } catch (err) { /* already open */ } }
+    tip.classList.add("on");
+    place();
+  }
+
+  function release() {
+    if (current) current.removeAttribute("aria-describedby");
+    current = null;
+  }
+
+  function hide() {
+    clearTimeout(hideTimer);
+    release();
+    tip.classList.remove("on");
+    if (hasPopover) { try { tip.hidePopover(); } catch (err) { /* already closed */ } }
+  }
+
+  const hideSoon = () => { clearTimeout(hideTimer); hideTimer = setTimeout(hide, GRACE); };
+
+  document.addEventListener("mouseover", (e) => {
+    if (tip.contains(e.target)) { clearTimeout(hideTimer); return; }
+    const el = targetOf(e.target);
+    if (el) show(el);
+  });
+  document.addEventListener("mouseout", (e) => {
+    const leaving = targetOf(e.target);
+    if (leaving && !leaving.contains(e.relatedTarget)) {
+      if (leaving === dismissed) dismissed = null;
+      if (!tip.contains(e.relatedTarget)) hideSoon();
+    } else if (tip.contains(e.target) && !tip.contains(e.relatedTarget) && !targetOf(e.relatedTarget)) {
+      hideSoon();
+    }
+  });
+  document.addEventListener("focusin", (e) => {
+    const el = targetOf(e.target);
+    if (el) show(el);
+  });
+  document.addEventListener("focusout", (e) => {
+    const leaving = targetOf(e.target);
+    if (!leaving) return;
+    if (leaving === dismissed) dismissed = null;
+    hide();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !current) return;
+    dismissed = current;
+    hide();
+  });
+  window.addEventListener("scroll", place, { passive: true, capture: true });
+  window.addEventListener("resize", place);
 }
 
 /** Left/Right/Home/End move between tabs and activate them (ARIA tabs pattern). */
